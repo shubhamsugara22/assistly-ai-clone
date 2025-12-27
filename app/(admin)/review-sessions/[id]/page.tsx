@@ -4,7 +4,8 @@ import { GetChatSessionMessagesResponse , GetChatSessionMessagesVariables } from
 import Messages from "@/components/Messages";
 export const dynamic = "force-dynamic";
 
-async function ReviewSession( { params: { id } }: { params: { id:string } }) {
+async function ReviewSession( { params }: { params: Promise<{ id: string }> }) {
+	const { id } = await params;
 
 	const {
 		data: {

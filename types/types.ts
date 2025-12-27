@@ -23,7 +23,7 @@ export interface Chatbot {
     chatbot_id: number;
     guest_id: number | null;
     created_at: string;
-    message: Message[];
+    messages: Message[];
     guests: Guest;
   }
   export interface Message {
@@ -57,7 +57,7 @@ export interface Chatbot {
     chat_sessions: {
       id: number;
       created_at: string;
-      message: Message[];
+      messages: Message[];
       chatbots: {
         name: string;
       };

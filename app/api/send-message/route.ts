@@ -1,7 +1,7 @@
 import { INSERT_MESSAGE } from "@/graphql/mutations/mutations";
 import { GET_CHATBOT_BY_ID, GET_MESSAGES_BY_CHAT_SESSION_ID } from "@/graphql/queries/queries";
 import { serverClient } from "@/lib/server/serverClient";
-import { GetChatbotByIdResponse, MessagesByChatSessionIdResponse } from "@/types/types";
+import { GetChatbotByIdResponse, MessagesByChatSessionIdResponse, Message } from "@/types/types";
 import { NextRequest, NextResponse } from "next/server";
 // import OpenAI from "openai";
 import { ChatCompletionMessageParam } from "openai/resources/index.mjs";
@@ -48,10 +48,8 @@ export async function POST(req: NextRequest) {
       ? messagesData.chat_sessions[0]?.messages || []
       : messagesData?.chat_sessions?.messages || [];
 
-    const formattedPreviousMessages: ChatCompletionMessageParam[] =
-    previousMessages.map((message) => ({
-        role: message.sender === "ai" ? "system" : "user",
-        name: message.sender === "ai" ? "system" : name,
+    const formattedPreviousMessages: { role: "assistant" | "user"; content: string }[] = previousMessages.map((message: Message) => ({
+        role: message.sender === "ai" ? "assistant" : "user",
         content: message.content
     }));
 
@@ -81,15 +79,24 @@ export async function POST(req: NextRequest) {
     ];
     
     // Gemini expects: [{role, parts: [{text}]}]
-    const geminiMessages = messages.map(msg => ({
-        role: msg.role,
-        parts: [{ text: msg.content }]
-    }));
+    // Build Gemini messages (no system role)
+    const geminiMessages = [
+        ...formattedPreviousMessages.map(msg => ({
+            role: msg.role === "user" ? "user" : "model",
+            parts: [{ text: msg.content }]
+        })),
+    {
+        role: "user",
+        parts: [{
+            text: `Your are a helpful assistant talking to ${name}. If a generic question is asked which is not relevant or in the same scope or domain as the points in mentioned in the key information section, kindly inform the user they're only allowed to search for the specified content. Use Emoji's where possible. Here is some key information that you need to be aware of, these are elements you may be asked about: ${systemPrompt}\n\n${content}`
+        }]
+    }
+    ];
 
     const geminiResponse = await ai.models.generateContent({
-        model: "gemini-2.0-flash",
-        contents: geminiMessages,
-    });
+    model: "gemini-2.0-flash",
+    contents: geminiMessages,
+});
 
     const aiResponse = geminiResponse?.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
 

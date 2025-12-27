@@ -14,9 +14,11 @@ import { GetChatbotByIdResponse, GetChatbotByIdVariables } from "@/types/types";
 import Characteristic from "@/components/Characteristic";
 import {  UPDATE_CHATBOT , DELETE_CHATBOT , ADD_CHARACTERISTIC } from "@/graphql/mutations/mutations";
 import { redirect } from "next/navigation";
+import React from "react";
 
 
-function EditChatbot( { params :{ id } } : {params: { id: string } } ) {
+function EditChatbot({ params }: { params: Promise<{ id: string }> }) {
+	const { id } = React.use(params);
 	const [url ,setUrl] = useState<string>("");
 	const [newCharacteristic, setNewCharacteristic] = useState<string>("");
 	const [chatbotName, setChatbotName] = useState<string>("");

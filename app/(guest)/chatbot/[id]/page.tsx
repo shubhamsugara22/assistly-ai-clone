@@ -68,8 +68,8 @@ function ChatbotPage({ params }: { params: Promise<{ id: string }> }) {
   );
 
 useEffect(() => {
-  if (data && data.chat_sessions && data.chat_sessions.message) {
-    setMessages(data.chat_sessions.message);
+  if (data && data.chat_sessions && data.chat_sessions.messages) {
+    setMessages(data.chat_sessions.messages);
   } else {
     setMessages([]); // fallback to empty array
   }
@@ -202,7 +202,7 @@ useEffect(() => {
 		<div className="flex flex-col w-full max-w-3xl mx-auto bg-white md:rounded-t-lg shadow-2xl md:mt-10">
 			<div className="pb-4 border-b sticky top-0 z-50 bg-[#4D7DFB] py-5 px-10 text-white md:rounded-t-lg flex items-center space-x-4">
 				<Avatar 
-				    seed={chatBotData?.chatbots?.name}
+				    seed={chatBotData?.chatbots?.name ?? "Assistant"}
 				className="h-12 w-12 bg-white rounded-full border-2 border-white"
 				/>
 			<div>
